@@ -4,8 +4,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.db.database import get_db
 from app.routes import book
-
+from app.core.handlers import register_handlers
 app = FastAPI()
+register_handlers(app)
 
 app.include_router(book.router)
 

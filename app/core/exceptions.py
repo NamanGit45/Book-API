@@ -1,0 +1,23 @@
+class AppError(Exception):
+    status_code = 500
+    code = "internal_error"
+    
+    def  __init__(self, message: str):
+        super().__init__(message)
+        self.message = message
+
+class BookNotFound(AppError):
+    status_code = 404
+    code = "book_not_found"
+    
+    def __init__(self, book_id: int):
+        message = f"Book with ID {book_id} not found."
+        super().__init__(message)
+
+class DuplicateBook(AppError):
+    status_code = 409
+    code = "duplicate_book"
+    
+    def __init__(self):
+        message = "A book with the same title and author already exists."
+        super().__init__(message)    

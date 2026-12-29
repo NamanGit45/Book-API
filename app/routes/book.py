@@ -16,10 +16,11 @@ def create_book(data: BookCreate, db: DbSession):
 
 @router.get("/{book_id}", response_model=BookResponse)
 def get_book(book_id: int, db: DbSession):
-    book = book_service.get_book(db, book_id)
-    if not book:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
-    return book
+    return book_service.get_book_or_404(db, book_id)
+    # book = book_service.get_book(db, book_id)
+    # if not book:
+    #     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+    # return book
 
 @router.get("/", response_model=list[BookResponse])
 def list_books(db: DbSession, 
@@ -30,18 +31,21 @@ def list_books(db: DbSession,
 
 @router.patch("/{book_id}", response_model=BookResponse)
 def update_book(book_id: int, data: BookUpdate, db: DbSession):
-    book = book_service.get_book(db, book_id)
-    if not book:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+    book = book_service.get_book_or_404(db, book_id)
     return book_service.update_book(db, book, data)
+    # book = book_service.get_book(db, book_id)
+    # if not book:
+    #     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+    # return book_service.update_book(db, book, data)
 
 
 @router.delete("/{book_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_book(book_id: int, db: DbSession):
-    book = book_service.get_book(db, book_id)
-    if not book:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Book not found"
-        )
+    # book = book_service.get_book(db, book_id)
+    book = book_service.get_book_or_404(db, book_id)
+    # if not book:
+    #     raise HTTPException(
+    #         status_code=status.HTTP_404_NOT_FOUND, detail="Book not found"
+    #     )
     book_service.delete_book(db, book)
     return None
