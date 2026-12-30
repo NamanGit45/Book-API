@@ -12,13 +12,14 @@ def _commit(db: Session) -> None:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        raise DuplicateBook() from exc
+        if exc.orig.diag.constraint_name == "uq_books_owner_title_author":
+            raise DuplicateBook() from exc
+        raise
 
 
-def create_book(db: Session, data: BookCreate) -> Book:
-    book = Book(**data.model_dump())
+def create_book(db: Session, owner_id: int, data: BookCreate) -> Book:
+    book = Book(**data.model_dump(), owner_id=owner_id)
     db.add(book)
-    # db.commit()
     _commit(db)
     db.refresh(book)
     return book
@@ -36,12 +37,9 @@ def get_book_or_404(db: Session, book_id: int) -> Book:
 
 
 def list_books(
-    db: Session,
-    author: str | None = None,
-    skip: int = 0,
-    limit: int = 100,
+    db: Session, owner_id: int, author: str | None, skip: int, limit: int
 ) -> list[Book]:
-    query = select(Book)
+    query = select(Book).where(Book.owner_id == owner_id)
     if author:
         query = query.where(Book.author == author)
     query = query.order_by(Book.id).offset(skip).limit(limit)

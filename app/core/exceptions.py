@@ -21,3 +21,18 @@ class DuplicateBook(AppError):
     def __init__(self):
         message = "A book with the same title and author already exists."
         super().__init__(message)    
+
+class UserNotFound(AppError):
+    status_code = 404
+    code = "user_not_found"
+
+    def __init__(self, user_id: int):
+        super().__init__(f"User {user_id} not found")
+
+
+class DuplicateEmail(AppError):
+    status_code = 409
+    code = "duplicate_email"
+
+    def __init__(self):
+        super().__init__("Email already registered")

@@ -27,4 +27,5 @@ class BookResponse(BaseModel):
     title: str
     author: str
     price: Decimal
+    owner_id: int
     model_config = ConfigDict(from_attributes=True)
