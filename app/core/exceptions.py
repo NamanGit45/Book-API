@@ -1,6 +1,7 @@
 class AppError(Exception):
     status_code = 500
     code = "internal_error"
+    headers = None
     
     def  __init__(self, message: str):
         super().__init__(message)
@@ -36,3 +37,21 @@ class DuplicateEmail(AppError):
 
     def __init__(self):
         super().__init__("Email already registered")
+
+
+class InvalidCredentials(AppError):
+    status_code = 401
+    code = "invalid_credentials"
+    headers = {"WWW-Authenticate": "Bearer"}
+
+    def __init__(self):
+        super().__init__("Incorrect email or password")
+
+
+class InvalidToken(AppError):
+    status_code = 401
+    code = "invalid_token"
+    headers = {"WWW-Authenticate": "Bearer"}
+
+    def __init__(self):
+        super().__init__("Invalid or expired token")

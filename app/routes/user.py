@@ -1,6 +1,6 @@
 from typing import Annotated
 from fastapi import APIRouter, Query
-from app.core.dependencies import DbSession, ExistingUser
+from app.core.dependencies import CurrentUser, DbSession, ExistingUser
 from app.schemas.book import BookCreate, BookResponse
 from app.schemas.user import UserCreate, UserResponse
 from app.services import book as book_service
@@ -9,9 +9,9 @@ from app.services import user as user_service
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.post("", response_model=UserResponse, status_code=201)
-def create_user(data: UserCreate, db: DbSession):
-    return user_service.create_user(db, data)
+@router.get("/me", response_model=UserResponse)
+def read_me(current_user: CurrentUser):
+    return current_user
 
 
 @router.post("/{user_id}/books", response_model=BookResponse, status_code=201)

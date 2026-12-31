@@ -18,7 +18,10 @@ def error_response(status_code, code, message, details=None):
 def register_handlers(app: FastAPI):
     @app.exception_handler(AppError)
     def handle_app_error(request: Request, exc: AppError):
-        return error_response(exc.status_code, exc.code, exc.message)
+        response = error_response(exc.status_code, exc.code, exc.message)
+        if exc.headers:
+            response.headers.update(exc.headers)
+        return response
 
     @app.exception_handler(RequestValidationError)
     def handle_validation(request: Request, exc: RequestValidationError):
