@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone  
 import jwt
 from pwdlib import PasswordHash
+import hashlib
+import secrets
 from app.core.config import settings
 
 password_hash = PasswordHash.recommended()  # uses Argon2
@@ -25,3 +27,11 @@ def decode_access_token(token: str) -> int:
         options={"require": ["sub", "exp"]},
     )
     return int(payload["sub"])
+
+
+def create_refresh_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
